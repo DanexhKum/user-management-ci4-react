@@ -3,6 +3,7 @@
 namespace Config;
 
 use CodeIgniter\Config\BaseConfig;
+use InvalidArgumentException;
 
 /**
  * Cross-Origin Resource Sharing (CORS) Configuration
@@ -68,7 +69,7 @@ class Cors extends BaseConfig
          *
          * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Headers
          */
-        'allowedHeaders' => [],
+        'allowedHeaders' => ['Content-Type', 'Accept'],
 
         /**
          * Set headers to expose.
@@ -79,7 +80,7 @@ class Cors extends BaseConfig
          *
          * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Expose-Headers
          */
-        'exposedHeaders' => [],
+        'exposedHeaders' => ['Location'],
 
         /**
          * Set methods to allow.
@@ -93,7 +94,7 @@ class Cors extends BaseConfig
          *
          * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Methods
          */
-        'allowedMethods' => [],
+        'allowedMethods' => ['GET', 'POST', 'PUT', 'DELETE'],
 
         /**
          * Set how many seconds the results of a preflight request can be cached.
@@ -102,4 +103,25 @@ class Cors extends BaseConfig
          */
         'maxAge' => 7200,
     ];
+
+    /**
+     * Allowed origins come from .env (comma-separated) so each environment
+     * sets its own frontend URL. Read here because CI4 would assign an array
+     * property from .env as a plain string.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        $origins = array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('cors.allowedOrigins', '')),
+        )));
+
+        if (in_array('*', $origins, true)) {
+            throw new InvalidArgumentException('cors.allowedOrigins must list exact origins, never "*".');
+        }
+
+        $this->default['allowedOrigins'] = $origins;
+    }
 }

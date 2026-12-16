@@ -39,4 +39,14 @@ class UserModel extends Model
     protected $dateFormat    = 'datetime';
     protected $createdField  = 'created_at';
     protected $updatedField  = 'updated_at';
+
+    /**
+     * With DBDebug off (production) a failed write returns false instead of
+     * throwing; this exposes the driver's error code (e.g. 1062) so the caller
+     * can still tell a duplicate key from any other failure.
+     */
+    public function lastErrorCode(): int
+    {
+        return (int) $this->db->error()['code'];
+    }
 }

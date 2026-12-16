@@ -1,0 +1,19 @@
+# Store text as LF in the repo and check it out as LF everywhere, so diffs
+# never show whole-file line-ending changes between Windows and Unix machines.
+* text=auto eol=lf
+
+# Windows-only scripts must keep CRLF or cmd.exe can misread them.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Never touch binary files.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
+*.eot  binary

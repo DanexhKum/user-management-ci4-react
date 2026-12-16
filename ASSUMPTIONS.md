@@ -35,3 +35,17 @@ Decisions made where the specification was silent or ambiguous, with the reason 
 | 1 | Dev database `user_management`, test database `user_management_test`, both `utf8mb4` / `utf8mb4_unicode_ci`, set explicitly for both connection groups in `.env`. | Tests must never touch dev data; `utf8mb4` stores any Unicode name (MySQL's `utf8` is the deprecated 3-byte `utf8mb3`). CI4 stamps the connection collation onto every table it creates, so the connection must match the database or tables end up with a different collation from their database. |
 | 2 | Tests run against MySQL, not CI4's default in-memory SQLite. | Tests should exercise the same engine, unique index and collation as the real app. The `tests` group is therefore fully overridden in `.env` (driver, empty prefix, charset). |
 | 3 | The app connects as a least-privilege user (`um_user`) with rights on its two databases only; databases are created once by root. | A leaked app credential cannot touch other databases on the server. |
+
+## API behaviour
+
+| # | Assumption | Reason |
+|---|---|---|
+| 1 | `UserService` normalises input and then validates it; the controller only maps the result to HTTP. | Normalising first means `" Foo@X.COM "` is checked as `foo@x.com`, so a stray space doesn't fail `valid_email` and `is_unique` compares the stored form. A CLI command or job reusing the service gets the same validation for free. |
+| 2 | Input is trimmed and the email lowercased; gender is **case-sensitive** (`"Male"` → 422). | Emails are case-insensitive in practice; gender values are an exact contract and the frontend sends them from a dropdown. |
+| 3 | Fields outside the spec (`id`, timestamps, unknown keys) are silently ignored. | Clients can send back a whole user object from a GET without error, and `id` can never be overwritten. |
+| 4 | Names allow letters from any language, accents, spaces, apostrophes and hyphens, and must start with a letter (max 100). | Real names such as `O'Keefe`, `Mary-Jane` and `José`. |
+| 5 | Telephone: optional leading `+`, then 6–29 digits, spaces, brackets or hyphens (max 30). Blank becomes `NULL`. | Accepts common international formats without pretending to verify a number. |
+| 6 | Age accepts a JSON integer or a digit string (`34` or `"34"`) between 1 and 120; decimals are rejected. | Tolerates form-encoded clients while keeping the stored value a whole number. |
+| 7 | PUT on an unknown id returns 404 even if the body is invalid. | The resource doesn't exist, so its body is irrelevant. |
+| 8 | PUT without `telephone` clears the stored number. | PUT is a full replacement; omitting an optional field means "no value". |
+| 9 | A duplicate-key error from the database (MySQL 1062) is reported as a 422 on `email`, whether DBDebug is on (exception) or off (false return). | Two requests can both pass `is_unique` before either inserts; the client must get the same answer as for an ordinary duplicate, not a 500. |

@@ -1,0 +1,22 @@
+.box {
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.error {
+  border-style: solid;
+  border-color: var(--color-danger);
+}
+
+.title {
+  font-size: 1.125rem;
+  margin-bottom: var(--space-2);
+}
+
+.message {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+}

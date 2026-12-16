@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------
+# Secrets & environment
+# Real env files hold credentials; only the example files are shared.
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------
+# Backend (CodeIgniter 4)
+# ---------------------------------------------------------------
+backend/vendor/
+
+# CI4 needs these folders to exist at runtime, so keep the folder
+# skeleton (index.html / .htaccess placeholders) but ignore contents.
+backend/writable/cache/*
+!backend/writable/cache/index.html
+backend/writable/logs/*
+!backend/writable/logs/index.html
+backend/writable/session/*
+!backend/writable/session/index.html
+backend/writable/uploads/*
+!backend/writable/uploads/index.html
+backend/writable/debugbar/*
+backend/writable/database/*
+
+# Test artefacts
+backend/build/
+.phpunit.result.cache
+.phpunit.cache/
+
+# ---------------------------------------------------------------
+# Frontend (Vite + React)
+# ---------------------------------------------------------------
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+*.tsbuildinfo
+
+# ---------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------------------------------------------------------------
+# IDE / editor
+# ---------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---------------------------------------------------------------
+# OS junk
+# ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini

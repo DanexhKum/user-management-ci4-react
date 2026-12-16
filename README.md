@@ -25,8 +25,8 @@ not as root. It has no global `CREATE` privilege, so the databases are created
 here rather than with `php spark db:create`.
 
 ```sql
-CREATE DATABASE user_management      CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-CREATE DATABASE user_management_test CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE user_management      CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE user_management_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE USER 'um_user'@'localhost' IDENTIFIED BY 'choose-a-password';
 

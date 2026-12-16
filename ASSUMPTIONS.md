@@ -50,3 +50,11 @@ Decisions made where the specification was silent or ambiguous, with the reason 
 | 8 | PUT without `telephone` clears the stored number. | PUT is a full replacement; omitting an optional field means "no value". |
 | 9 | A duplicate-key error from the database (MySQL 1062) is reported as a 422 on `email`, whether DBDebug is on (exception) or off (false return). | Two requests can both pass `is_unique` before either inserts; the client must get the same answer as for an ordinary duplicate, not a 500. |
 | 10 | A user id in the URL must be canonical (`^[1-9][0-9]*$`): `/users/7` works, but `/users/007`, `/users/0`, `/users/-1` and `/users/abc` all return the JSON 404 `{"error": "User not found"}`. | One resource, one URL: accepting `007` as an alias of `7` would give the same user several addresses (caching and logs disagree). The route uses `(:segment)` instead of `(:num)` so that invalid ids reach the controller and get our JSON 404, not CI4's HTML "no route" page. |
+| 11 | `POST /users` returns `201` with the created user and a `Location: <baseURL>/users/{id}` header. | REST convention: the client learns where the new resource lives without building the URL itself. Built with `base_url()`, because `site_url()` would add `index.php`. |
+| 12 | No CSRF filter, because the API has no cookie/session auth; if session-cookie auth is added (see Q5), enable CI4's CSRF filter with the token in an `X-CSRF-TOKEN` header. | CSRF abuses cookies the browser sends automatically; a request without ambient credentials has nothing to forge. |
+
+## Known limitations
+
+| # | Limitation | Why accepted |
+|---|---|---|
+| 1 | Unsupported methods (e.g. `PATCH /users/1`) return 404, not the more correct `405 Method Not Allowed`. | CI4's router doesn't distinguish "no route for this method" from "no route at all". Out of scope for this test. |

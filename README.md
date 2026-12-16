@@ -37,4 +37,18 @@ GRANT ALL PRIVILEGES ON user_management_test.* TO 'um_user'@'localhost';
 Then copy `backend/.env.example` to `backend/.env` and set both
 `database.*.password` values to the password chosen above.
 
+## Security: never run development mode on a public server
+
+`CI_ENVIRONMENT = development` makes CodeIgniter return full error details,
+including stack traces with the request object, whose server variables
+contain **every `.env` value, including the database password**. Use it only
+on your own machine.
+
+Any server reachable by others must set `CI_ENVIRONMENT = production`. There,
+`display_errors` is off and an unexpected error returns only its status code
+with an empty body; the details go to `backend/writable/logs/`.
+
+The API also answers client mistakes itself (malformed JSON → 400, unknown
+route → 404) so they never reach the error handler in any mode.
+
 See [ASSUMPTIONS.md](ASSUMPTIONS.md) for decisions made where the spec was silent.

@@ -27,11 +27,6 @@
             "**/Database/Migrations/**"
         ]
     },
-    "autoload-dev": {
-        "psr-4": {
-            "Tests\\Support\\": "tests/_support"
-        }
-    },
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",

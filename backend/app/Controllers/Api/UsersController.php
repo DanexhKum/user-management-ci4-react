@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
+use App\Exceptions\InvalidRequestBodyException;
 use App\Exceptions\UserNotFoundException;
 use App\Exceptions\UserValidationException;
 use App\Services\UserService;
 use CodeIgniter\API\ResponseTrait;
+use CodeIgniter\HTTP\Exceptions\HTTPException;
 use CodeIgniter\HTTP\ResponseInterface;
+use stdClass;
 
 /**
  * HTTP only: read the request, call UserService, map the result or exception
@@ -66,7 +69,7 @@ final class UsersController extends BaseController
     }
 
     /**
-     * The single place where domain exceptions become HTTP responses.
+     * The single place where our exceptions become HTTP responses.
      * Anything else is left to CI4's handler (500, no details in production).
      *
      * @param callable(): ResponseInterface $action
@@ -75,6 +78,8 @@ final class UsersController extends BaseController
     {
         try {
             return $action();
+        } catch (InvalidRequestBodyException $exception) {
+            return $this->respond(['error' => $exception->getMessage()], 400);
         } catch (UserNotFoundException) {
             return $this->respond(['error' => 'User not found'], 404);
         } catch (UserValidationException $exception) {
@@ -95,16 +100,25 @@ final class UsersController extends BaseController
     }
 
     /**
-     * Only a JSON object is a usable body; anything else becomes [] so the
-     * service reports every required field (422). Chunk 6 turns malformed or
-     * non-object JSON into a 400.
+     * Only a JSON object is a usable body. Malformed JSON would make getJSON()
+     * throw into CI4's error handler (a 500 that, in development, dumps the
+     * request and every .env value), so it becomes our own 400 here.
      *
      * @return array<string, mixed>
      */
     private function readBody(): array
     {
-        $body = $this->request->getJSON(true);
+        try {
+            // Decoded as objects first: with assoc=true, "{}" and "[]" would both be [].
+            $decoded = $this->request->getJSON();
+        } catch (HTTPException) {
+            throw InvalidRequestBodyException::malformedJson();
+        }
 
-        return is_array($body) ? $body : [];
+        if (! $decoded instanceof stdClass) {
+            throw InvalidRequestBodyException::notAnObject();
+        }
+
+        return json_decode((string) $this->request->getBody(), true);
     }
 }

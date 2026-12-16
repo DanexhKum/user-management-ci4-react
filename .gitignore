@@ -22,10 +22,16 @@ backend/writable/session/*
 backend/writable/uploads/*
 !backend/writable/uploads/index.html
 backend/writable/debugbar/*
+!backend/writable/debugbar/index.html
 backend/writable/database/*
 
-# Test artefacts
+# Machine-local overrides (CI4 ships phpunit.dist.xml as the shared one)
+backend/phpunit.xml
+.php-version
+
+# Test artefacts and generated docs
 backend/build/
+backend/api/
 .phpunit.result.cache
 .phpunit.cache/
 
@@ -52,13 +58,39 @@ pnpm-debug.log*
 # IDE / editor
 # ---------------------------------------------------------------
 .idea/
+*.iml
 .vscode/
 *.swp
 *.swo
+*~
+nbproject/
+nbbuild/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+.nb-gradle/
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+.phpintel
 
 # ---------------------------------------------------------------
 # OS junk
 # ---------------------------------------------------------------
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
 Thumbs.db
-desktop.ini
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.Trash-*
+.directory
+*.cab
+*.msi
+*.msm
+*.msp
+*.lnk
